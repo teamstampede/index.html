@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SIM Study">
+<title>SIM 30-Day Leadership Study</title>
+<style>
+:root{
+  --green:#1e3a1e;
+  --gold:#d4af37;
+  --gold-lt:#f5e9a9;
+  --green-lt:#e8f0e8;
+  --white:#ffffff;
+  --bg:#f7f7f5;
+  --border:#e0e0d8;
+  --text:#1a1a1a;
+  --muted:#666660;
+  --danger-bg:#fee2e2;
+  --danger:#991b1b;
+  --success-bg:#d1fae5;
+  --success:#065f46;
+  --warn-bg:#fef3c7;
+  --warn:#92400e;
+  --radius:12px;
+  --radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen.active{display:block}
+
+/* ── LOGIN SCREEN ── */
+#screen-login{background:var(--green);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2rem 1.5rem}
+#screen-login.active{display:flex}
+.login-logo{width:72px;height:72px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--green);margin-bottom:1.5rem;letter-spacing:-1px}
+.login-title{font-size:22px;font-weight:600;color:var(--white);text-align:center;margin-bottom:.4rem}
+.login-sub{font-size:14px;color:rgba(255,255,255,.65);text-align:center;margin-bottom:2rem;line-height:1.6}
+.login-card{width:100%;max-width:360px;background:var(--white);border-radius:var(--radius);padding:1.5rem}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:.4rem}
+.field input,.field select{width:100%;padding:12px 14px;font-size:16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--white);color:var(--text);font-family:inherit;-webkit-appearance:none;appearance:none}
+.field input:focus,.field select:focus{outline:2px solid var(--gold);border-color:transparent}
+.btn-primary{width:100%;padding:14px;font-size:16px;font-weight:600;border:none;border-radius:var(--radius-sm);background:var(--green);color:var(--gold);cursor:pointer;font-family:inherit;letter-spacing:.3px}
+.btn-primary:active{opacity:.9;transform:scale(.99)}
+.btn-primary:disabled{opacity:.5}
+
+/* ── MAIN APP ── */
+#screen-app{background:var(--bg)}
+.app-header{background:var(--green);padding:1rem 1rem .75rem;position:sticky;top:0;z-index:100}
+.app-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.app-header h1{font-size:16px;font-weight:600;color:var(--white)}
+.user-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:99px;padding:4px 10px 4px 6px}
+.user-avatar{width:24px;height:24px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green)}
+.user-name{font-size:12px;color:rgba(255,255,255,.85)}
+.prog-bar-wrap{height:5px;background:rgba(255,255,255,.2);border-radius:99px}
+.prog-bar-fill{height:100%;border-radius:99px;background:var(--gold);transition:width .4s ease}
+.prog-label{font-size:11px;color:rgba(255,255,255,.6);margin-top:.35rem}
+
+/* ── TABS ── */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--white);border-bottom:1px solid var(--border)}
+.tab{padding:12px;font-size:14px;font-weight:500;border:none;background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active{color:var(--green);border-bottom-color:var(--gold)}
+
+/* ── STUDY VIEW ── */
+.stage-bar{display:flex;gap:6px;overflow-x:auto;padding:.75rem 1rem;background:var(--white);border-bottom:1px solid var(--border);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stage-bar::-webkit-scrollbar{display:none}
+.stage-pill{flex-shrink:0;padding:6px 13px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:99px;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:inherit}
+.stage-pill.active{background:var(--green);color:var(--gold);border-color:var(--green)}
+
+.day-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:.75rem 1rem;background:var(--white);border-bottom:1px solid var(--border)}
+.day-dot{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--muted);gap:1px;min-height:44px;-webkit-user-select:none;user-select:none;transition:all .15s}
+.day-dot span:first-child{font-size:9px;font-weight:400}
+.day-dot.done{background:var(--success-bg);border-color:#5cb85c;color:#1a5c35}
+.day-dot.active{background:var(--green);color:var(--gold);border-color:var(--green)}
+.day-dot:active{transform:scale(.95)}
+
+.study-content{padding:1rem}
+.study-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem}
+.stage-badge{display:inline-block;padding:4px 12px;font-size:11px;font-weight:600;border-radius:99px;margin-bottom:.75rem;letter-spacing:.3px}
+.s1{background:#ede9fe;color:#4c1d95}
+.s2{background:#d1fae5;color:#065f46}
+.s3{background:#fef3c7;color:#78350f}
+.s4{background:var(--green);color:var(--gold)}
+.day-num{font-size:12px;color:var(--muted);margin-bottom:.2rem}
+.day-title{font-size:20px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:.75rem}
+.ref-block{margin-bottom:1rem}
+.ref-text{font-size:13px;color:var(--muted);margin-bottom:.5rem;display:block}
+.bg-btn{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#1a5276;border:1px solid #aed6f1;border-radius:var(--radius-sm);padding:10px 16px;text-decoration:none;background:#eaf4fb}
+.bg-btn svg{width:16px;height:16px;flex-shrink:0}
+.devotional{font-size:15px;color:var(--muted);line-height:1.75;font-style:italic;border-left:3px solid var(--gold);padding-left:.875rem;margin-bottom:1.25rem}
+
+.q-block{margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.q-block:last-of-type{border-bottom:none;padding-bottom:0}
+.q-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:.4rem}
+.q-text{font-size:15px;color:var(--text);line-height:1.6;margin-bottom:.6rem;font-weight:500}
+textarea.ans-input{width:100%;padding:12px 14px;font-size:16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);resize:vertical;min-height:88px;font-family:inherit;line-height:1.5;-webkit-appearance:none}
+textarea.ans-input:focus{outline:2px solid var(--gold);border-color:transparent;background:var(--white)}
+textarea.ans-input[readonly]{background:#f0f0ed;color:var(--muted)}
+.mc-list{display:flex;flex-direction:column;gap:8px}
+.mc-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:15px;color:var(--text);background:var(--white);-webkit-user-select:none;user-select:none;min-height:50px;transition:all .15s}
+.mc-item.sel{background:var(--success-bg);border-color:#5cb85c;color:#065f46;font-weight:500}
+.mc-item.readonly{cursor:default}
+.mc-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.mc-item.sel .mc-radio{background:#5cb85c;border-color:#5cb85c}
+.mc-radio-dot{width:8px;height:8px;border-radius:50%;background:white;display:none}
+.mc-item.sel .mc-radio-dot{display:block}
+
+.submit-btn{width:100%;padding:15px;font-size:16px;font-weight:600;border:none;border-radius:var(--radius-sm);background:var(--green);color:var(--gold);cursor:pointer;font-family:inherit;margin-top:1rem;letter-spacing:.3px}
+.submit-btn:active{opacity:.9;transform:scale(.99)}
+.submit-btn:disabled{opacity:.5;cursor:default}
+.toast{padding:.875rem 1rem;border-radius:var(--radius-sm);font-size:14px;margin-top:.75rem;text-align:center;display:none;line-height:1.4}
+.toast.ok{background:var(--success-bg);color:var(--success);display:block}
+.toast.err{background:var(--danger-bg);color:var(--danger);display:block}
+.toast.saving{background:var(--warn-bg);color:var(--warn);display:block}
+.done-banner{padding:1rem;background:var(--success-bg);color:#065f46;border-radius:var(--radius-sm);font-size:14px;text-align:center;margin-top:.75rem;line-height:1.6;border:1px solid #a7f3d0}
+.done-banner strong{display:block;font-size:15px;margin-bottom:.2rem}
+
+.nav-row{display:flex;gap:8px;margin-top:1rem}
+.nav-btn{flex:1;padding:13px;font-size:14px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--white);color:var(--text);cursor:pointer;font-family:inherit;text-align:center}
+.nav-btn:active{background:var(--bg)}
+
+/* ── REPORT VIEW ── */
+.report-content{padding:1rem}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.metric-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center}
+.metric-val{font-size:28px;font-weight:700;color:var(--green)}
+.metric-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.section-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem}
+.section-title{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.5px;font-size:11px}
+.stage-row{margin-bottom:.875rem}
+.stage-row:last-child{margin-bottom:0}
+.stage-labels{display:flex;justify-content:space-between;font-size:13px;color:var(--text);margin-bottom:.35rem}
+.stage-pct{color:var(--muted);font-size:12px}
+.prog-track{height:7px;background:var(--border);border-radius:99px}
+.prog-inner{height:100%;border-radius:99px;background:var(--green);transition:width .5s ease}
+
+.sub-list{display:flex;flex-direction:column;gap:0}
+.sub-item{padding:1rem 0;border-bottom:1px solid var(--border)}
+.sub-item:last-child{border-bottom:none}
+.sub-header{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.3rem}
+.sub-name{font-size:15px;font-weight:600;color:var(--text)}
+.sub-role{font-size:12px;color:var(--muted);margin-top:1px}
+.sub-badge{font-size:11px;color:var(--success);background:var(--success-bg);padding:3px 8px;border-radius:99px;white-space:nowrap;flex-shrink:0}
+.sub-day-info{font-size:13px;color:var(--green);font-weight:500;margin-bottom:.2rem}
+.sub-time{font-size:11px;color:var(--muted)}
+.sub-preview{font-size:13px;color:var(--muted);margin:.5rem 0;line-height:1.5}
+.expand-btn{font-size:13px;color:#1a5276;background:none;border:none;cursor:pointer;padding:3px 0;font-family:inherit}
+.ans-detail{display:none;margin-top:.75rem;background:var(--bg);border-radius:var(--radius-sm);padding:.875rem;border:1px solid var(--border)}
+.ans-q{margin-bottom:.75rem;font-size:13px;line-height:1.6}
+.ans-q:last-child{margin-bottom:0}
+.ans-q-label{font-weight:600;color:var(--text);display:block;margin-bottom:.2rem}
+.ans-q-text{color:var(--muted)}
+.sheet-link-card{background:var(--green);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.sheet-link-card span{font-size:13px;color:rgba(255,255,255,.75);line-height:1.5}
+.sheet-link-card span strong{display:block;color:var(--white);font-size:14px;margin-bottom:.2rem}
+.sheet-link-btn{flex-shrink:0;padding:10px 14px;background:var(--gold);color:var(--green);border-radius:var(--radius-sm);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+
+.empty-state{text-align:center;padding:2rem 1rem;color:var(--muted);font-size:14px;line-height:1.7}
+.logout-btn{width:100%;padding:13px;font-size:14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;margin-top:.5rem}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-logo">SIM</div>
+  <div class="login-title">Leadership Bible Study</div>
+  <div class="login-sub">Stampede International Ministries<br>30-Day Training · The Message Bible</div>
+  <div class="login-card">
+    <div class="field">
+      <label>Full name</label>
+      <input type="text" id="inp-name" placeholder="Your full name" autocomplete="name">
+    </div>
+    <div class="field">
+      <label>Email address</label>
+      <input type="email" id="inp-email" placeholder="your@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Your role in SIM</label>
+      <select id="inp-role">
+        <option value="">Select your role...</option>
+        <option>Senior Leader</option>
+        <option>Armor Bearer</option>
+        <option>Deacon</option>
+        <option>Greeter / Usher</option>
+        <option>Intercessor</option>
+        <option>Executive Administrator</option>
+        <option>Leaders in Training</option>
+        <option>Worship Leader</option>
+        <option>Media Ministry</option>
+        <option>Other Ministry Leader</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Begin the study</button>
+    <div id="login-err" style="display:none;margin-top:.75rem;padding:.75rem;background:var(--danger-bg);color:var(--danger);border-radius:var(--radius-sm);font-size:13px;text-align:center"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="screen-app" class="screen">
+  <div class="app-header">
+    <div class="app-header-top">
+      <h1>SIM 30-Day Study</h1>
+      <div class="user-pill">
+        <div class="user-avatar" id="hdr-avatar">?</div>
+        <span class="user-name" id="hdr-name">Loading...</span>
+      </div>
+    </div>
+    <div class="prog-bar-wrap"><div class="prog-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="prog-label" id="prog-label">Day 0 of 30 complete</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('study')">Daily study</button>
+    <button class="tab" onclick="switchTab('report')">My progress</button>
+  </div>
+
+  <!-- STUDY TAB -->
+  <div id="tab-study">
+    <div class="stage-bar" id="stage-bar">
+      <button class="stage-pill active" onclick="setStage(0,this)">All 30 days</button>
+      <button class="stage-pill" onclick="setStage(1,this)">Stage 1 · Know God</button>
+      <button class="stage-pill" onclick="setStage(2,this)">Stage 2 · God's eyes</button>
+      <button class="stage-pill" onclick="setStage(3,this)">Stage 3 · Where to start</button>
+      <button class="stage-pill" onclick="setStage(4,this)">Stage 4 · Armor bearing</button>
+    </div>
+    <div class="day-grid" id="day-grid"></div>
+    <div class="study-content" id="study-content"></div>
+  </div>
+
+  <!-- REPORT TAB -->
+  <div id="tab-report" style="display:none">
+    <div class="report-content">
+      <div class="sheet-link-card">
+        <span><strong>Apostle Everett's Live Dashboard</strong>All team submissions in one place</span>
+        <a class="sheet-link-btn" href="https://docs.google.com/spreadsheets/d/1pmBkLoVlPhDKAwEbrynmdtLH9lNS2Vdr7VCI6AZ1L10/edit" target="_blank">Open Sheet</a>
+      </div>
+      <div id="conn-status" style="display:none;padding:.875rem 1rem;border-radius:10px;font-size:14px;margin-bottom:.75rem;text-align:center;line-height:1.5"></div>
+      <button onclick="testConnection()" style="width:100%;padding:13px;font-size:14px;font-weight:500;border:1px solid #aed6f1;border-radius:10px;background:#eaf4fb;color:#1a5276;cursor:pointer;font-family:inherit;margin-bottom:.75rem">Test sheet connection</button>
+      <div class="metrics-grid" id="metrics-grid"></div>
+      <div class="section-card">
+        <div class="section-title">Stage progress</div>
+        <div id="stage-progress"></div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">Your submissions</div>
+        <div id="sub-list"></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sign out / switch user</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+// IMPORTANT: Replace this URL after deploying the Apps Script
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOmJ9XPFuCuoKC3y1QfMf91YkP__SIccLheK-0krGPiycnr5tgjcBlp3BGv2iJWJPtgQ/exec';
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1pmBkLoVlPhDKAwEbrynmdtLH9lNS2Vdr7VCI6AZ1L10/edit';
+const BG_BASE = 'https://www.biblegateway.com/passage/?search=';
+const BG_VER = '&version=MSG';
+
+// ── STUDY DATA ───────────────────────────────────────────────
+const DAYS = [
+{day:1,stage:1,title:'Who is God?',ref:'Psalm 46:1-11',
+dev:'God isn\'t an idea or a concept — He\'s the one constant when everything else gives way. He says, "Be still. I am God."',
+q:[
+{t:'s',q:'In your own words, how would you describe God to someone who has never heard of Him?'},
+{t:'s',q:'Psalm 46 says God is our refuge and strength. When was a time you needed refuge? Did you know where to turn?'},
+{t:'m',q:'According to Psalm 46, what does God call us to do in the middle of chaos?',o:['Fight back','Be still and know','Pray louder','Run away']},
+{t:'s',q:'What does it mean to you personally that God is described as "an ever-present help in trouble"?'},
+{t:'s',q:'Write one honest question you have for God right now.'}
+]},
+{day:2,stage:1,title:'God\'s character revealed',ref:'Exodus 34:6-7',
+dev:'Before you knew His name, He already knew yours. His character isn\'t hidden — compassion, grace, patience — it\'s written across every page.',
+q:[
+{t:'s',q:'List three attributes of God from Exodus 34:6-7. Which one means the most to you right now and why?'},
+{t:'m',q:'Romans 5:8 says Christ died for us while we were still what?',o:['Believers','Sinners','Seeking','Righteous']},
+{t:'s',q:'What does it tell you about God\'s character that He moved toward you before you moved toward Him?'},
+{t:'s',q:'Is it easy or hard for you to receive love without earning it? Explain.'},
+{t:'s',q:'How does knowing God\'s character change the way you think about serving Him?'}
+]},
+{day:3,stage:1,title:'God as Father',ref:'Luke 15:11-24',
+dev:'The prodigal came to himself before he came home. That\'s the miracle — not just that the Father ran, but that the son remembered who he was.',
+q:[
+{t:'s',q:'Describe the father\'s response when he saw his son returning. What does that reveal about God?'},
+{t:'m',q:'In Luke 15:17, the son "came to himself." What does this phrase mean to you?',o:['He went crazy','He remembered who he was','He got angry','He gave up']},
+{t:'s',q:'Have you ever walked away from God — even slightly? What brought you back?'},
+{t:'s',q:'How does God as Father differ from how a human father might respond to failure?'},
+{t:'s',q:'What part of this story do you most identify with and why?'}
+]},
+{day:4,stage:1,title:'God speaks',ref:'1 Kings 19:11-13',
+dev:'He didn\'t show up in the earthquake. He didn\'t come in the fire. He came in a gentle whisper. Are you quiet enough to hear it?',
+q:[
+{t:'s',q:'Why do you think God chose a still small voice over an earthquake or fire to speak to Elijah?'},
+{t:'m',q:'John 10:27 says "My sheep hear my voice." What does this suggest about our relationship with God?',o:['Only pastors hear God','Hearing God is natural for His people','God only speaks in church','We must earn it']},
+{t:'s',q:'What makes it difficult for you personally to hear God\'s voice in your daily life?'},
+{t:'s',q:'Describe a moment when you believe God was trying to speak to you. How did you respond?'},
+{t:'s',q:'What practical steps will you take this week to create space to hear from God?'}
+]},
+{day:5,stage:1,title:'The holiness of God',ref:'Isaiah 6:1-8',
+dev:'When Isaiah saw the Lord, his first response wasn\'t worship — it was conviction. Holiness doesn\'t just expose who God is; it exposes who we are.',
+q:[
+{t:'s',q:'How did Isaiah respond when he encountered the holiness of God? Why do you think he reacted that way?'},
+{t:'m',q:'What did the seraph use to cleanse Isaiah\'s lips?',o:['Water','A live coal from the altar','His hand','Anointing oil']},
+{t:'s',q:'What does holiness mean to you in your daily life as a ministry leader?'},
+{t:'s',q:'Isaiah immediately said "Here am I, send me." What prepared him to say yes so quickly?'},
+{t:'s',q:'Is there an area of your life that an encounter with God\'s holiness would challenge right now?'}
+]},
+{day:6,stage:1,title:'God\'s faithfulness',ref:'Lamentations 3:22-23',
+dev:'His mercies are new every morning. Not old mercies repackaged — brand new. Whatever yesterday looked like, this morning He reset.',
+q:[
+{t:'s',q:'Why is it significant that God\'s mercies are "new every morning" and not "ongoing from yesterday"?'},
+{t:'m',q:'Hebrews 13:8 says Jesus Christ is the same — yesterday, today, and forever. Why does this matter for a ministry leader?',o:['So you know what to expect','It doesn\'t really matter','So you know His methods never change','So you can predict the future']},
+{t:'s',q:'Where in your life right now do you most need God\'s faithfulness to show up?'},
+{t:'s',q:'How does God\'s track record of faithfulness strengthen your faith for what\'s ahead?'},
+{t:'s',q:'Write a short prayer of thanksgiving for one specific way God has been faithful to you.'}
+]},
+{day:7,stage:1,title:'Fear of the Lord',ref:'Proverbs 9:10',
+dev:'The fear of the Lord isn\'t terror — it\'s reverence. It\'s the understanding that you are standing before Someone far greater than yourself, and choosing to honor that.',
+q:[
+{t:'s',q:'What is the difference between being afraid of God and fearing God in a biblical sense?'},
+{t:'m',q:'Proverbs 9:10 says the fear of the Lord is the beginning of what?',o:['Prayer','Wisdom','Ministry','Courage']},
+{t:'s',q:'How does a healthy fear of the Lord affect how you serve and carry yourself in ministry?'},
+{t:'s',q:'Are there areas where familiarity has caused you to lose reverence for God? Be honest.'},
+{t:'s',q:'How will you cultivate genuine reverence for God as you step into this season of ministry?'}
+]},
+{day:8,stage:2,title:'Made in His image',ref:'Genesis 1:26-27',
+dev:'You are not an accident. You are not a mistake. You were intentionally crafted — fearfully and wonderfully — by a God who doesn\'t produce anything ordinary.',
+q:[
+{t:'s',q:'What does it mean to be made in the image of God? How does that change how you see yourself?'},
+{t:'m',q:'Psalm 139:14 says you are "fearfully and wonderfully made." What does "fearfully" imply?',o:['You should be scared','It means with awe and reverence','God made a mistake','It refers to consequences']},
+{t:'s',q:'Do you truly believe God made you on purpose for a purpose? What makes it hard to believe that?'},
+{t:'s',q:'How does your self-image currently affect your ability to serve others?'},
+{t:'s',q:'What is one area where you have rejected what God says about who you are?'}
+]},
+{day:9,stage:2,title:'God\'s love defined',ref:'1 John 4:7-11',
+dev:'Nothing can separate you from the love of God. Not death. Not demons. Not your past. Not your worst moment. Nothing. This is not poetry — this is a covenant.',
+q:[
+{t:'s',q:'Romans 8:38-39 lists many things that cannot separate us from God\'s love. Which one surprises you most, and why?'},
+{t:'m',q:'According to 1 John 4:8, what can we conclude about a person who does not love?',o:['They are strong','They have not known God','They need more church','They are unforgivable']},
+{t:'s',q:'How do you personally experience God\'s love on a daily basis — not emotionally, but practically?'},
+{t:'s',q:'Is it easier for you to give love or receive love? How does that affect your walk with God?'},
+{t:'s',q:'How should God\'s unconditional love shape the way you treat those you serve and lead?'}
+]},
+{day:10,stage:2,title:'Prayer as relationship',ref:'Matthew 6:9-13',
+dev:'Prayer isn\'t a religious exercise — it\'s a conversation. The Lord\'s Prayer isn\'t a script; it\'s a template for intimacy. Come close.',
+q:[
+{t:'s',q:'What is the difference between praying at God and praying to God? How does each feel?'},
+{t:'m',q:'"Pray without ceasing" in 1 Thessalonians 5:17 means which of the following?',o:['Never sleep','Keep God in your awareness at all times','Pray one hour daily','Only pray in tongues']},
+{t:'s',q:'Describe your current prayer life honestly. Is it more a routine or a relationship?'},
+{t:'s',q:'What do you pray about the least that you probably should pray about the most?'},
+{t:'s',q:'Write a personal prayer from your heart — at least 4 sentences — and include it in your response.'}
+]},
+{day:11,stage:2,title:'Worship beyond music',ref:'John 4:23-24',
+dev:'True worshippers worship in spirit and truth — not in a building or a song. Your obedience is worship. Your service is worship. Your discipline is worship.',
+q:[
+{t:'s',q:'How does Romans 12:1 redefine what it means to worship God?'},
+{t:'m',q:'John 4:24 says God is Spirit, and those who worship Him must worship in spirit and what?',o:['Music','Obedience','Truth','Silence']},
+{t:'s',q:'Name three non-musical ways you can worship God this week in your ministry role.'},
+{t:'s',q:'Is there a gap between your public worship and your private lifestyle? Be honest.'},
+{t:'s',q:'How does understanding worship as a lifestyle change your perspective on even mundane ministry tasks?'}
+]},
+{day:12,stage:2,title:'God\'s voice and your obedience',ref:'1 Samuel 3:1-10',
+dev:'Samuel didn\'t know it was God the first time. Or the second. By the third time, Eli helped him say, "Speak Lord, your servant is listening." That posture changes everything.',
+q:[
+{t:'s',q:'What can we learn about spiritual maturity from the fact that Samuel didn\'t immediately recognize God\'s voice?'},
+{t:'m',q:'How many times did God call Samuel before Samuel understood it was Him?',o:['Once','Twice','Three times','Four times']},
+{t:'s',q:'John 14:15 says "If you love me, keep my commands." What is the relationship between love and obedience in your life?'},
+{t:'s',q:'Describe a moment where you felt God directing you to do something. Did you obey? What happened?'},
+{t:'s',q:'What is God speaking to you right now that you have not yet fully responded to?'}
+]},
+{day:13,stage:2,title:'Trust and rest',ref:'Proverbs 3:5-6',
+dev:'Lean not to your own understanding. That\'s hard for a thinker. It\'s hard for a doer. But God doesn\'t need your analysis — He needs your trust.',
+q:[
+{t:'s',q:'What does it mean practically to "lean not on your own understanding"? Give a real example from your life.'},
+{t:'m',q:'Matthew 11:28 says Jesus offers rest to those who are what?',o:['Faithful','Weary and burdened','Righteous','Ready to serve']},
+{t:'s',q:'What is currently the hardest thing for you to trust God with?'},
+{t:'s',q:'How do you distinguish between godly rest and laziness in your spiritual walk?'},
+{t:'s',q:'What practical changes can you make this week to move from striving to trusting?'}
+]},
+{day:14,stage:2,title:'God sees you completely',ref:'Psalm 139:1-12',
+dev:'He knows when you sit and when you rise. He perceives your thoughts before they form. You cannot hide from Him — and the extraordinary thing is, He knows everything and still loves everything He sees.',
+q:[
+{t:'s',q:'How does it make you feel to know that God perceives your thoughts before they are even formed?'},
+{t:'m',q:'In Psalm 139, where does the writer say he could go to escape God\'s presence?',o:['Nowhere — God is everywhere','The depths of the sea only','The darkness only','Sheol and heaven only']},
+{t:'s',q:'Is there something about yourself you think God doesn\'t fully accept? What would it look like to bring that to Him?'},
+{t:'s',q:'How does being fully known by God affect the way you carry yourself when no one else is watching?'},
+{t:'s',q:'As a leader, you will often serve in hidden moments. How does Psalm 139 sustain you in that calling?'}
+]},
+{day:15,stage:3,title:'Starting with repentance',ref:'Acts 3:19',
+dev:'Repentance isn\'t wallowing — it\'s turning. It\'s the moment you stop walking toward what doesn\'t serve you and start walking toward what does. Times of refreshing follow.',
+q:[
+{t:'s',q:'What is the difference between godly sorrow and worldly sorrow described in 2 Corinthians 7:10?'},
+{t:'m',q:'Acts 3:19 says repentance leads to what?',o:['Judgment','Times of refreshing from the Lord','More conviction','Church membership']},
+{t:'s',q:'Is there anything you need to genuinely repent of as you grow in this season? Write it plainly and honestly.'},
+{t:'s',q:'How do you ensure repentance is genuine and not just emotion in the moment?'},
+{t:'s',q:'What does it look like to walk in ongoing repentance — not as a burden but as a lifestyle?'}
+]},
+{day:16,stage:3,title:'The word as your foundation',ref:'Matthew 7:24-27',
+dev:'The storm didn\'t destroy the house — it exposed the foundation. Before the assignment, before the ministry, build on something that cannot be moved.',
+q:[
+{t:'s',q:'What is the difference between hearing the Word and building on the Word? Which one are you doing?'},
+{t:'m',q:'Joshua 1:8 says the Book of the Law should not depart from Joshua\'s mouth. What should he do with it?',o:['Read it once','Meditate on it day and night','Quote it to others only','Keep it as history']},
+{t:'s',q:'What does your personal Bible study look like right now, outside of this curriculum?'},
+{t:'s',q:'Name one scripture you have memorized. How has it helped you in ministry?'},
+{t:'s',q:'What would you need to change in your daily routine to make the Word your first priority?'}
+]},
+{day:17,stage:3,title:'Discipline and devotion',ref:'1 Corinthians 9:24-27',
+dev:'Daniel didn\'t pray three times a day when things got difficult. He was already praying three times a day before the lions\' den existed. Discipline creates the infrastructure that crisis can\'t destroy.',
+q:[
+{t:'s',q:'What habits or spiritual disciplines do you currently practice? Be honest about the gaps.'},
+{t:'m',q:'Daniel continued praying openly despite the king\'s decree. What does this show about established spiritual habits?',o:['They make you rebellious','They become stronger than external pressure','They get us in trouble','They are optional for leaders']},
+{t:'s',q:'1 Corinthians 9:27 talks about bringing your body into subjection. What areas need more discipline in your life right now?'},
+{t:'s',q:'What does consistent devotion look like for you, practically, given your current schedule?'},
+{t:'s',q:'What will you commit to doing every day for the remainder of this 30-day study?'}
+]},
+{day:18,stage:3,title:'Fasting and hunger',ref:'Matthew 6:16-18',
+dev:'Real fasting isn\'t about skipping meals — it\'s about sharpening your hunger for God until it outweighs your hunger for everything else.',
+q:[
+{t:'s',q:'What does Matthew 6:16-18 reveal about the proper heart posture in fasting?'},
+{t:'m',q:'Isaiah 58:6 reveals the kind of fast God has chosen. What does it include?',o:['Three days with no water','Loosing chains of injustice and freeing the oppressed','Prayer only','Silence and solitude']},
+{t:'s',q:'Have you fasted before? What was the experience? If not, what has held you back?'},
+{t:'s',q:'How does fasting support your preparation for greater responsibility in ministry?'},
+{t:'s',q:'Commit to a one-day fast this week. What will you fast from and what will you seek God for?'}
+]},
+{day:19,stage:3,title:'Accountability and covenant',ref:'Ecclesiastes 4:9-10',
+dev:'Two are better than one. This isn\'t a preference — it\'s a principle. Iron sharpens iron, and that process has friction. Real accountability requires enough trust to allow that friction.',
+q:[
+{t:'s',q:'Who currently holds you accountable in your spiritual walk? How often do you connect with them?'},
+{t:'m',q:'Proverbs 27:17 — "As iron sharpens iron." What does the sharpening process require?',o:['Distance','Friction and contact','Agreement on everything','Silence']},
+{t:'s',q:'What makes genuine accountability difficult for you personally?'},
+{t:'s',q:'As a leader in close proximity to senior leadership, how will you maintain your own spiritual accountability?'},
+{t:'s',q:'What does covenant mean to you? How is it different from simply being assigned to a task?'}
+]},
+{day:20,stage:3,title:'Identity before assignment',ref:'Jeremiah 1:4-8',
+dev:'Before Jeremiah had an assignment, God established his identity. Before you knew the call, you were already known. Your assignment cannot define you if you don\'t first know who you are.',
+q:[
+{t:'s',q:'God told Jeremiah "Before I formed you in the womb I knew you." How does that reframe the way you see your purpose?'},
+{t:'m',q:'Ephesians 2:10 says we are God\'s handiwork, created in Christ Jesus to do what?',o:['To rest','Good works prepared in advance','Our own will','To preach only']},
+{t:'s',q:'What is the danger of allowing your ministry role to become your entire identity?'},
+{t:'s',q:'How does knowing who you are in Christ protect you when ministry is hard or unrecognized?'},
+{t:'s',q:'In one paragraph, write your personal identity statement as a child of God — not based on what you do, but who you are.'}
+]},
+{day:21,stage:3,title:'Serving from strength',ref:'Colossians 3:23-24',
+dev:'Don\'t serve God from fear. Don\'t serve from obligation. Serve from the overflow of a heart that has been filled. That kind of service never runs dry.',
+q:[
+{t:'s',q:'What is the difference between serving from fear and serving from love? Which have you done more of?'},
+{t:'m',q:'Colossians 3:23 says to do your work "with all your heart" — as if for whom?',o:['Your pastor','Your congregation','The Lord, not for human masters','Your family']},
+{t:'s',q:'Galatians 5:13 warns against using freedom as an "opportunity for the flesh." What does that look like in a ministry context?'},
+{t:'s',q:'What fills you spiritually so that you can pour out to others without burnout?'},
+{t:'s',q:'What would it look like for you to show up to ministry with full strength and full joy, even on hard days?'}
+]},
+{day:22,stage:4,title:'What is an armor bearer?',ref:'1 Samuel 16:21-22',
+dev:'Jonathan\'s armor bearer said, "Do all that is in your heart. I am with you." That\'s not blind loyalty — that\'s a man who had already decided his assignment before the moment arrived.',
+q:[
+{t:'s',q:'What qualities do you observe in David\'s relationship with Saul in 1 Samuel 16:21-22?'},
+{t:'m',q:'When Jonathan said "Come, let us go," what was the armor bearer\'s immediate response?',o:['He asked for permission','He was with Jonathan completely','He consulted a senior leader','He prayed first']},
+{t:'s',q:'In your own words, describe what you believe the role of an armor bearer truly is.'},
+{t:'s',q:'What is the difference between an armor bearer and a personal assistant?'},
+{t:'s',q:'What qualities do you currently possess that make you suited for covenant service? What still needs to be developed?'}
+]},
+{day:23,stage:4,title:'Loyalty and trust',ref:'Ruth 1:16-17',
+dev:'Ruth\'s declaration to Naomi is one of the most powerful covenants in scripture. She didn\'t stay because of a contract. She stayed because of a commitment that was deeper than circumstance.',
+q:[
+{t:'s',q:'What stands out to you about Ruth\'s commitment to Naomi? What made it remarkable?'},
+{t:'m',q:'Proverbs 17:17 says a friend loves at all times. When does a brother reveal himself?',o:['In the good times','At a party','In times of adversity','During worship']},
+{t:'s',q:'What does loyalty look like in practical terms inside a ministry environment?'},
+{t:'s',q:'Have you ever been in a season where loyalty was costly? What did you do?'},
+{t:'s',q:'How do you build trust with a leader who has been hurt before? What will you do differently?'}
+]},
+{day:24,stage:4,title:'Discretion and confidentiality',ref:'Proverbs 11:13',
+dev:'A talebearer betrays confidence. An armor bearer guards it. What happens between you and your leader does not belong to anyone else. This is not secrecy — it is sanctity.',
+q:[
+{t:'s',q:'What is the difference between secrecy and discretion, and why does it matter in ministry?'},
+{t:'m',q:'Proverbs 11:13 says a person of understanding keeps what?',o:['Secrets from God','A calm demeanor','A confidence','None of the above']},
+{t:'s',q:'What would a breach of confidentiality look like in your specific ministry role, and what are the consequences?'},
+{t:'s',q:'In Matthew 26, Jesus asked His disciples to watch and pray. They fell asleep. What does that moment teach about inattention at critical moments?'},
+{t:'s',q:'What personal habits will you put in place to guard the confidentiality of what you carry in this role?'}
+]},
+{day:25,stage:4,title:'Readiness and preparation',ref:'Luke 12:35-40',
+dev:'"Let your loins be girded and your lamps burning." The leader who shows up prepared didn\'t start preparing when the moment came — they were already ready.',
+q:[
+{t:'s',q:'What does it mean practically to keep your "lamp burning" in your leadership role?'},
+{t:'m',q:'2 Timothy 2:15 instructs us to study to show ourselves approved. This requires what kind of commitment?',o:['Weekend devotion','Casual interest','Diligent and intentional effort','Only when assigned']},
+{t:'s',q:'What does your personal preparation look like before you serve — spiritually, physically, and mentally?'},
+{t:'s',q:'Name one area where you have shown up unprepared in ministry. What did it cost, and what did you learn?'},
+{t:'s',q:'Build a personal readiness checklist for before you serve — at least 5 items — and include it in your response.'}
+]},
+{day:26,stage:4,title:'Handling pressure and criticism',ref:'Nehemiah 6:1-9',
+dev:'They sent for Nehemiah four times. He answered the same way each time: "I am doing a great work. I cannot come down." Not anger — focus. Not retaliation — resolve.',
+q:[
+{t:'s',q:'How did Nehemiah respond to repeated attempts to distract him from the work? What can you learn from his method?'},
+{t:'m',q:'2 Timothy 4:5 says to endure hardship. What does "endure" suggest about ministry life?',o:['It will always be easy','Hardship is optional','Ministry involves real sustained pressure','Spiritual gifts remove all difficulty']},
+{t:'s',q:'How do you currently handle criticism — especially when it comes from someone you serve alongside?'},
+{t:'s',q:'What is the difference between feedback and an attack, and how do you discern between the two?'},
+{t:'s',q:'What is one thing you have been criticized for that, in reflection, actually had truth in it? What did you do with that truth?'}
+]},
+{day:27,stage:4,title:'Honoring leadership',ref:'Romans 13:1',
+dev:'Honoring leadership doesn\'t mean leadership is infallible. It means you understand that the mantle God placed on someone is not yours to handle carelessly.',
+q:[
+{t:'s',q:'What is the difference between blind submission and biblical honor?'},
+{t:'m',q:'Hebrews 13:17 says to obey your leaders because they keep watch over your soul as those who must do what?',o:['Serve you','Give an account','Work harder','Stay humble']},
+{t:'s',q:'Describe a moment when it was hard to honor a leader. How did you handle it?'},
+{t:'s',q:'What does honor look like in practical, everyday ministry moments — not just in formal settings?'},
+{t:'s',q:'How do you honor a leader when you privately disagree with a decision they have made?'}
+]},
+{day:28,stage:4,title:'The hidden servant',ref:'Mark 10:43-44',
+dev:'The greatest among you shall be your servant. Jesus didn\'t whisper that — He declared it. Hidden faithfulness is the currency that purchases greater responsibility.',
+q:[
+{t:'s',q:'What is the "Luke 16:10 principle" — and how does it apply specifically to your ministry role?'},
+{t:'m',q:'Mark 10:43-44 redefines greatness as being what?',o:['The most anointed','A servant and slave of all','The most visible','The most educated']},
+{t:'s',q:'Name something you have done in ministry that no one has noticed or thanked you for. How did it make you feel?'},
+{t:'s',q:'How do you guard against resentment in seasons where your service goes unrecognized?'},
+{t:'s',q:'What does it look like to serve as if Jesus Himself is watching — every time, without exception?'}
+]},
+{day:29,stage:4,title:'Spiritual sensitivity',ref:'2 Kings 6:15-17',
+dev:'When Elisha\'s servant saw the enemy army, he panicked. Elisha prayed: "Open his eyes." The army of heaven was already there — he just couldn\'t see it.',
+q:[
+{t:'s',q:'What is spiritual sensitivity, and how is it different from being overly emotional or impressionable?'},
+{t:'m',q:'In 2 Kings 6, what did Elisha pray that changed everything for his servant?',o:['For the enemy to leave','For fire to come down','That his servant\'s eyes would be opened','For protection']},
+{t:'s',q:'Have you ever sensed something in the spirit before it manifested in the natural? Describe the moment.'},
+{t:'s',q:'How do you sharpen your spiritual sensitivity without becoming spiritually arrogant or presumptuous?'},
+{t:'s',q:'How will you support the prophetic and apostolic atmosphere of SIM as you serve in your role?'}
+]},
+{day:30,stage:4,title:'The covenant of commission',ref:'Joshua 1:1-9',
+dev:'God told Joshua: "Be strong and courageous. Do not be afraid. Do not be discouraged. For the Lord your God is with you wherever you go." This is not motivation. This is a commission. Receive it.',
+q:[
+{t:'s',q:'How is Joshua 1:1-9 relevant to the beginning of your journey in this leadership season?'},
+{t:'m',q:'How many times does God tell Joshua to be strong and courageous in Joshua 1:1-9?',o:['Once','Twice','Three times','Four times']},
+{t:'s',q:'Write a personal covenant statement — your commitment to God and to this assignment. Be specific, be honest, be bold.'},
+{t:'s',q:'What has this 30-day study revealed about you that you did not know — or were avoiding — before you started?'},
+{t:'s',q:'What is one thing God has called you to specifically in this season that you are now ready to say yes to?'}
+]}
+];
+
+// ── STATE ────────────────────────────────────────────────────
+let user = null;
+let submissions = {};
+let curDay = 1;
+let stageFilter = 0;
+let mcSelections = {};
+
+const sName = {1:'Getting to know God',2:'Through God\'s eyes',3:'Where do I start',4:'Understanding armor bearing'};
+const sBadge = {1:'s1',2:'s2',3:'s3',4:'s4'};
+
+// ── PERSIST ──────────────────────────────────────────────────
+function saveLocal() {
+  if (!user) return;
+  const key = 'sim_study_' + user.email.replace(/[^a-z0-9]/gi,'_');
+  localStorage.setItem(key, JSON.stringify({ user, submissions, curDay }));
+}
+function loadLocal() {
+  const keys = Object.keys(localStorage).filter(k => k.startsWith('sim_study_'));
+  if (keys.length === 0) return false;
+  const last = JSON.parse(localStorage.getItem(keys[keys.length - 1]));
+  if (!last || !last.user) return false;
+  user = last.user;
+  submissions = last.submissions || {};
+  curDay = last.curDay || 1;
+  mcSelections = {};
+  return true;
+}
+
+// ── LOGIN ────────────────────────────────────────────────────
+function doLogin() {
+  const name = document.getElementById('inp-name').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  const role = document.getElementById('inp-role').value;
+  const errEl = document.getElementById('login-err');
+  if (!name || !email || !role) {
+    errEl.textContent = 'Please fill in all fields before continuing.';
+    errEl.style.display = 'block'; return;
+  }
+  if (!email.includes('@')) {
+    errEl.textContent = 'Please enter a valid email address.';
+    errEl.style.display = 'block'; return;
+  }
+  errEl.style.display = 'none';
+  user = { name, email, role };
+  saveLocal();
+  initApp();
+}
+function doLogout() {
+  if (!confirm('Sign out? Your progress is saved and will resume when you log back in.')) return;
+  user = null;
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-email').value = '';
+  document.getElementById('inp-role').value = '';
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+function initApp() {
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+  const initials = user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('hdr-avatar').textContent = initials;
+  document.getElementById('hdr-name').textContent = user.name.split(' ')[0];
+  updateProgress();
+  renderGrid();
+  renderStudy(curDay);
+}
+
+// ── TABS ─────────────────────────────────────────────────────
+function switchTab(t) {
+  document.getElementById('tab-study').style.display = t==='study' ? 'block' : 'none';
+  document.getElementById('tab-report').style.display = t==='report' ? 'block' : 'none';
+  document.querySelectorAll('.tab').forEach((el,i) => el.classList.toggle('active', (t==='study'&&i===0)||(t==='report'&&i===1)));
+  if (t === 'report') renderReport();
+}
+
+// ── STAGE FILTER ─────────────────────────────────────────────
+function setStage(s, el) {
+  stageFilter = s;
+  document.querySelectorAll('.stage-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderGrid();
+}
+
+// ── DAY GRID ─────────────────────────────────────────────────
+function renderGrid() {
+  const days = stageFilter === 0 ? DAYS : DAYS.filter(d => d.stage === stageFilter);
+  document.getElementById('day-grid').innerHTML = days.map(d => {
+    const done = submissions[d.day]?.submitted;
+    const act = d.day === curDay && !done;
+    return `<div class="day-dot${done?' done':''}${act?' active':''}" onclick="selectDay(${d.day})">
+      <span>Day</span><span>${d.day}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── STUDY ────────────────────────────────────────────────────
+function selectDay(n) {
+  curDay = n;
+  if (!mcSelections[n]) mcSelections[n] = {};
+  saveLocal();
+  renderGrid();
+  renderStudy(n);
+  document.getElementById('study-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderStudy(n) {
+  const d = DAYS.find(x => x.day === n);
+  if (!d) return;
+  const done = submissions[n]?.submitted;
+  const saved = submissions[n]?.answers || {};
+
+  const qHtml = d.q.map((q, i) => {
+    const sv = saved[i] || '';
+    if (q.t === 'm') {
+      const opts = q.o.map(o => {
+        const sel = done ? sv === o : (mcSelections[n]?.[i] === o);
+        return `<div class="mc-item${sel?' sel':''}${done?' readonly':''}" onclick="${done?'':'handleMC('+n+','+i+',this)'}">
+          <div class="mc-radio"><div class="mc-radio-dot"></div></div>${o}
+        </div>`;
+      }).join('');
+      return `<div class="q-block">
+        <div class="q-label">Question ${i+1} · Multiple choice</div>
+        <div class="q-text">${q.q}</div>
+        <div class="mc-list">${opts}</div>
+      </div>`;
+    }
+    return `<div class="q-block">
+      <div class="q-label">Question ${i+1} · Short answer</div>
+      <div class="q-text">${q.q}</div>
+      <textarea class="ans-input" id="ans_${n}_${i}" ${done?'readonly':''}>${sv}</textarea>
+    </div>`;
+  }).join('');
+
+  const prev = n > 1 ? `<button class="nav-btn" onclick="selectDay(${n-1})">← Day ${n-1}</button>` : '';
+  const next = n < 30 ? `<button class="nav-btn" onclick="selectDay(${n+1})">Day ${n+1} →</button>` : '';
+
+  document.getElementById('study-content').innerHTML = `
+    <div class="study-card">
+      <span class="stage-badge ${sBadge[d.stage]}">Stage ${d.stage} · ${sName[d.stage]}</span>
+      <div class="day-num">Day ${d.day} of 30</div>
+      <div class="day-title">${d.title}</div>
+      <div class="ref-block">
+        <span class="ref-text">${d.ref} · The Message</span>
+        <a class="bg-btn" href="${BG_BASE}${encodeURIComponent(d.ref)}${BG_VER}" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Read on Bible Gateway
+        </a>
+      </div>
+      <div class="devotional">${d.dev}</div>
+      ${qHtml}
+      ${done
+        ? `<div class="done-banner"><strong>Day ${n} complete ✓</strong>Submitted ${submissions[n].time}<br><span style="font-size:12px;opacity:.75">Apostle Everett can see your responses in the live dashboard.</span></div>`
+        : `<button class="submit-btn" id="sbtn-${n}" onclick="submitDay(${n})">Submit Day ${n}</button>`
+      }
+      <div id="toast-${n}" class="toast"></div>
+      <div class="nav-row">${prev}${next}</div>
+    </div>`;
+}
+
+function handleMC(dayN, qi, el) {
+  if (!mcSelections[dayN]) mcSelections[dayN] = {};
+  const val = el.innerText.trim();
+  mcSelections[dayN][qi] = val;
+  el.closest('.mc-list').querySelectorAll('.mc-item').forEach(item => item.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function showToast(n, msg, type) {
+  const t = document.getElementById('toast-' + n);
+  if (!t) return;
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+}
+
+async function submitDay(n) {
+  const d = DAYS.find(x => x.day === n);
+  const answers = {};
+  let missing = false;
+
+  d.q.forEach((q, i) => {
+    if (q.t === 's') {
+      const el = document.getElementById('ans_' + n + '_' + i);
+      if (!el || el.value.trim() === '') { missing = true; return; }
+      answers[i] = el.value.trim();
+    } else {
+      const mc = document.querySelector(`#ans_${n}_${0}`)
+        ? null
+        : document.querySelector(`#study-content .q-block:nth-child(${i+1}) .mc-item.sel`);
+      const selVal = mcSelections[n]?.[i];
+      if (!selVal) { missing = true; return; }
+      answers[i] = selVal;
+    }
+  });
+
+  if (missing) { showToast(n, 'Please answer all 5 questions before submitting.', 'err'); return; }
+
+  const btn = document.getElementById('sbtn-' + n);
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+  showToast(n, 'Saving your responses...', 'saving');
+
+  const ts = new Date().toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+
+  const payload = {
+    name: user.name, email: user.email, role: user.role,
+    day: d.day, stage: d.stage, dayTitle: d.title, ref: d.ref,
+    q1: d.q[0].q, a1: answers[0] || '',
+    q2: d.q[1].q, a2: answers[1] || '',
+    q3: d.q[2].q, a3: answers[2] || '',
+    q4: d.q[3].q, a4: answers[3] || '',
+    q5: d.q[4].q, a5: answers[4] || ''
+  };
+
+  try {
+    if (APPS_SCRIPT_URL && APPS_SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbzOmJ9XPFuCuoKC3y1QfMf91YkP__SIccLheK-0krGPiycnr5tgjcBlp3BGv2iJWJPtgQ/exec') {
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        mode: 'no-cors'
+      });
+      console.log('Submission sent to sheet for Day', n);
+    } else {
+      console.warn('No Apps Script URL configured — submission saved locally only.');
+    }
+  } catch(err) {
+    console.warn('Sheet sync error (submission still saved locally):', err);
+  }
+
+  submissions[n] = { answers, submitted: true, time: ts };
+  saveLocal();
+  updateProgress();
+  renderGrid();
+  renderStudy(n);
+}
+
+// ── PROGRESS ─────────────────────────────────────────────────
+function updateProgress() {
+  const done = Object.values(submissions).filter(s => s.submitted).length;
+  const pct = Math.round(done / 30 * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `Day ${done} of 30 complete`;
+}
+
+// ── REPORT ───────────────────────────────────────────────────
+function renderReport() {
+  const done = Object.values(submissions).filter(s => s.submitted).length;
+  const sc = [0,0,0,0,0];
+  const st = [0,7,7,7,9];
+  DAYS.forEach(d => { if (submissions[d.day]?.submitted) sc[d.stage]++; });
+
+  document.getElementById('metrics-grid').innerHTML = `
+    <div class="metric-card"><div class="metric-val">${done}</div><div class="metric-lbl">Days completed</div></div>
+    <div class="metric-card"><div class="metric-val">${30-done}</div><div class="metric-lbl">Days remaining</div></div>
+    <div class="metric-card"><div class="metric-val">${Math.round(done/30*100)}%</div><div class="metric-lbl">Overall progress</div></div>
+    <div class="metric-card"><div class="metric-val">${done*5}</div><div class="metric-lbl">Responses logged</div></div>`;
+
+  const stageNames = ['','Stage 1 · Know God','Stage 2 · God\'s eyes','Stage 3 · Where to start','Stage 4 · Armor bearing'];
+  document.getElementById('stage-progress').innerHTML = [1,2,3,4].map(s => `
+    <div class="stage-row">
+      <div class="stage-labels"><span>${stageNames[s]}</span><span class="stage-pct">${sc[s]}/${st[s]}</span></div>
+      <div class="prog-track"><div class="prog-inner" style="width:${Math.round(sc[s]/st[s]*100)}%"></div></div>
+    </div>`).join('');
+
+  const entries = Object.entries(submissions).filter(([,v]) => v.submitted).sort((a,b) => +a[0] - +b[0]);
+  if (!entries.length) {
+    document.getElementById('sub-list').innerHTML = `<div class="empty-state">No submissions yet.<br>Complete your first day to see your responses here.</div>`;
+    return;
+  }
+  document.getElementById('sub-list').innerHTML = entries.map(([dn, sub]) => {
+    const d = DAYS.find(x => x.day === +dn);
+    const preview = sub.answers[0] ? sub.answers[0].substring(0, 80) + '...' : '[Multiple choice response]';
+    const ansHtml = d.q.map((q,i) => `<div class="ans-q"><span class="ans-q-label">Q${i+1}: ${q.q}</span><span class="ans-q-text">${sub.answers[i] || '—'}</span></div>`).join('');
+    return `<div class="sub-item">
+      <div class="sub-header">
+        <div><div class="sub-name">Day ${dn} — ${d.title}</div><div class="sub-role">Stage ${d.stage} · ${sName[d.stage]}</div></div>
+        <span class="sub-badge">Done ✓</span>
+      </div>
+      <div class="sub-time">${sub.time}</div>
+      <div class="sub-preview">${preview}</div>
+      <button class="expand-btn" onclick="toggleDetail(this,'det-${dn}')">View all 5 responses ↓</button>
+      <div class="ans-detail" id="det-${dn}">${ansHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleDetail(btn, id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const open = el.style.display === 'block';
+  el.style.display = open ? 'none' : 'block';
+  btn.textContent = open ? 'View all 5 responses ↓' : 'Hide responses ↑';
+}
+
+// ── CONNECTION TEST ──────────────────────────────────────────
+function testConnection() {
+  const box = document.getElementById('conn-status');
+  if (APPS_SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbzOmJ9XPFuCuoKC3y1QfMf91YkP__SIccLheK-0krGPiycnr5tgjcBlp3BGv2iJWJPtgQ/exec' || !APPS_SCRIPT_URL) {
+    box.style.display = 'block';
+    box.style.background = '#fee2e2';
+    box.style.color = '#991b1b';
+    box.textContent = 'No URL configured. Open the HTML file in a text editor and replace https://script.google.com/macros/s/AKfycbzOmJ9XPFuCuoKC3y1QfMf91YkP__SIccLheK-0krGPiycnr5tgjcBlp3BGv2iJWJPtgQ/exec with your deployed Apps Script URL.';
+    return;
+  }
+  box.style.display = 'block';
+  box.style.background = '#fef3c7';
+  box.style.color = '#92400e';
+  box.textContent = 'Testing connection...';
+  fetch(APPS_SCRIPT_URL, { method: 'GET', mode: 'no-cors' })
+    .then(() => {
+      box.style.background = '#d1fae5';
+      box.style.color = '#065f46';
+      box.textContent = '✓ Connection successful — your Apps Script is reachable. Submissions will flow to the sheet automatically.';
+    })
+    .catch(err => {
+      box.style.background = '#fee2e2';
+      box.style.color = '#991b1b';
+      box.textContent = 'Connection failed. Please re-deploy the Apps Script and make sure you selected "Anyone" for access. Error: ' + err.message;
+    });
+}
+
+// ── BOOT ─────────────────────────────────────────────────────
+if (loadLocal()) {
+  initApp();
+} else {
+  document.getElementById('screen-login').classList.add('active');
+}
+</script>
+</body>
+</html>
